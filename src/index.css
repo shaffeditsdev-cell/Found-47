@@ -364,6 +364,40 @@ h3 { font-size: 20px; font-weight: 600; line-height: 1.3; letter-spacing: -.01em
 }
 @keyframes cue { from { transform: translateY(-100%); } to { transform: translateY(200%); } }
 
+/* ---------- Brand palette balance ----------
+   Sage 50% (hero, rates, rules), cream 20% (events, contact),
+   rose 15% (marquee, tour, steps), navy 15% (venues, offers, footer, calculator) */
+.hero { background: var(--sage); color: var(--ink); }
+.nav:not(.is-scrolled):not(.is-open) .nav-inner { color: var(--ink); }
+.nav:not(.is-scrolled):not(.is-open) .nav-toggle { border-color: rgba(18, 29, 49, .25); }
+.nav:not(.is-scrolled):not(.is-open) .nav-toggle span { background: var(--ink); }
+.hero .orb-1 { background: radial-gradient(circle, rgba(246, 241, 231, .4), transparent 64%); }
+.hero .orb-2 { background: radial-gradient(circle, rgba(201, 169, 158, .5), transparent 62%); }
+.hero .orb-3 { background: radial-gradient(circle, rgba(30, 49, 80, .14), transparent 60%); }
+.hero-floor-tiles { background: repeating-conic-gradient(rgba(30, 49, 80, .1) 0 25%, transparent 0 50%) 0 0 / 96px 96px; }
+.hero-copy .eyebrow { color: var(--navy); }
+.hero h1 em { color: var(--cream); }
+.hero-lead { color: rgba(18, 29, 49, .78); }
+.stats { border-top-color: rgba(18, 29, 49, .18); }
+.stats b + span { color: rgba(18, 29, 49, .64); }
+.arch-outline { border-color: rgba(30, 49, 80, .22); }
+.hero-orbit { border-color: var(--sage); }
+.hero-badge { background: rgba(30, 49, 80, .85); }
+.scroll-cue { color: rgba(18, 29, 49, .6); }
+.scroll-cue i { background: rgba(18, 29, 49, .18); }
+.scroll-cue i::after { background: var(--navy); }
+.hero .btn-ghost-light { --fg: var(--ink); --bd: rgba(18, 29, 49, .35); --hbg: var(--ink); --hfg: var(--cream); --ibg: var(--ink); --ifg: var(--cream); }
+
+.tour { background: var(--rose); color: var(--ink); }
+.tour-note { color: rgba(18, 29, 49, .7); }
+.tour.is-pinned .tour-progress { background: rgba(18, 29, 49, .18); }
+.tour.is-pinned .tour-progress span { background: var(--navy); }
+
+.rates, .rules { background: var(--sage); color: var(--ink); }
+.rates .orb-a { background: radial-gradient(circle, rgba(246, 241, 231, .45), transparent 62%); }
+.rates .glass { background: rgba(246, 241, 231, .88); }
+.rates .inc li { background: rgba(246, 241, 231, .9); }
+
 /* ---------- Marquee ---------- */
 .marquee-wrap {
   position: relative; z-index: 3; overflow: hidden;
