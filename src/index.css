@@ -983,8 +983,15 @@ h3 { font-size: 20px; font-weight: 600; line-height: 1.3; letter-spacing: -.01em
   .stats b { font-size: 21px; white-space: nowrap; }
   .stats b + span { font-size: 12px; line-height: 1.4; display: block; }
   .hero-badge { width: 92px; height: 92px; right: -2%; }
-  .bento { grid-template-columns: 1fr; }
-  .event { min-height: 250px; padding: 26px; }
+  .bento { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .event { min-height: 0; padding: 18px 16px 16px; border-radius: 18px; }
+  .event-index { font-size: 18px; }
+  .event-body { padding-top: 22px; }
+  .event h3 { font-size: 21px; }
+  .event p { margin-top: 6px; font-size: 13px; line-height: 1.4; }
+  .event-cta { gap: 8px; padding-top: 18px; font-size: 9.5px; letter-spacing: .12em; justify-content: space-between; }
+  .event-arrow { width: 30px; height: 30px; flex: none; }
+  .event-arrow svg { width: 13px; height: 13px; }
   .chips { grid-template-columns: repeat(4, 1fr); }
   .refund { flex-direction: column; align-items: flex-start; gap: 20px; }
   .ring { width: 104px; height: 104px; }
