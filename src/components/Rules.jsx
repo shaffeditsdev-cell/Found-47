@@ -1,15 +1,11 @@
 import { useId, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { RULES } from '../data.js'
+import { rich } from '../content/Rich.jsx'
+import { useContent } from '../site/SiteContext.jsx'
 import { EASE, VIEWPORT, fadeUp } from '../lib/motion.js'
 import Counter from './ui/Counter.jsx'
 import Icon from './ui/Icon.jsx'
 import { Reveal, Stagger, Title } from './ui/Reveal.jsx'
-
-const REFUNDS = [
-  [100, 'refund when you cancel 48 hours or more before your booking'],
-  [50, 'refund when you cancel less than 48 hours before your booking'],
-]
 
 function Refund({ pct, text }) {
   return (
@@ -66,32 +62,37 @@ function Rule({ index, title, text }) {
 }
 
 export default function Rules() {
+  const { rules } = useContent()
   return (
     <section id="rules" className="section rules" tabIndex={-1}>
       <div className="wrap">
         <div className="section-head">
-          <Reveal as="p" className="eyebrow">Policies &amp; guidelines</Reveal>
-          <Title>Cancellations &amp; <em>house rules.</em></Title>
+          {rules.eyebrow && <Reveal as="p" className="eyebrow">{rules.eyebrow}</Reveal>}
+          <Title>{rich(rules.heading)}</Title>
         </div>
 
-        <Stagger className="refunds" gap={0.12}>
-          {REFUNDS.map(([pct, text]) => <Refund key={pct} pct={pct} text={text} />)}
-        </Stagger>
-        <Reveal as="p" className="muted resched">You can reschedule if we approve it and the date is free.</Reveal>
+        {rules.refunds?.length > 0 && (
+          <Stagger className="refunds" gap={0.12}>
+            {rules.refunds.map(({ percent, text }, i) => <Refund key={i} pct={Number(percent) || 0} text={text} />)}
+          </Stagger>
+        )}
+        {rules.reschedule && <Reveal as="p" className="muted resched">{rules.reschedule}</Reveal>}
 
         <div className="cols">
-          {Object.entries(RULES).map(([heading, items]) => (
-            <Reveal key={heading}>
-              <h3>{heading}</h3>
-              {items.map(([title, text], i) => <Rule key={title} index={i} title={title} text={text} />)}
+          {rules.groups.map((group, g) => (
+            <Reveal key={g}>
+              <h3>{group.title}</h3>
+              {group.items.map(({ title, text }, i) => <Rule key={i} index={i} title={title} text={text} />)}
             </Reveal>
           ))}
         </div>
 
-        <Reveal as="p" className="no">
-          <Icon name="ban" size={22} />
-          Not permitted on the premises: smoking, liquor and any illegal activity.
-        </Reveal>
+        {rules.prohibited && (
+          <Reveal as="p" className="no">
+            <Icon name="ban" size={22} />
+            {rules.prohibited}
+          </Reveal>
+        )}
       </div>
     </section>
   )

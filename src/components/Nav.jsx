@@ -1,20 +1,29 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useMotionValueEvent, useScroll, useSpring } from 'framer-motion'
-import logo from '../assets/logo.png'
-import { INSTAGRAM, WHATSAPP, WHATSAPP_LABEL } from '../data.js'
+import { instagramLink, whatsappLink } from '../content/utils.js'
+import { useContent } from '../site/SiteContext.jsx'
 import { EASE, EASE_IN_OUT } from '../lib/motion.js'
 import { lockScroll, scrollToHash } from '../lib/scroll.js'
 import Button from './ui/Button.jsx'
 import Icon from './ui/Icon.jsx'
 
-const LINKS = [
-  ['#host', 'Events'],
-  ['#tour', 'Tour'],
-  ['#rates', 'Rates'],
-  ['#rules', 'House rules'],
+// [href, label, section key]. The bar shows the first five visible; the menu shows all.
+const ALL_LINKS = [
+  ['#about', 'About', 'about'],
+  ['#host', 'Events', 'services'],
+  ['#venues', 'Venues', 'venues'],
+  ['#tour', 'Tour', 'gallery'],
+  ['#rates', 'Rates', 'rates'],
+  ['#offers', 'Offers', 'offers'],
+  ['#rules', 'House rules', 'rules'],
+  ['#contact', 'Contact', 'contact'],
 ]
 
-export default function Nav({ ready }) {
+export default function Nav({ ready, show }) {
+  const { brand, contact } = useContent()
+  const LINKS = ALL_LINKS.filter(([, , key]) => show[key])
+  const BAR_LINKS = LINKS.filter(([href]) => href !== '#offers' && href !== '#about').slice(0, 5)
+  const linkKey = LINKS.map(([h]) => h).join()
   const { scrollY, scrollYProgress } = useScroll()
   const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 30, restDelta: 0.001 })
   const [scrolled, setScrolled] = useState(() => window.scrollY > 40)
@@ -43,7 +52,8 @@ export default function Nav({ ready }) {
     )
     els.forEach((el) => io.observe(el))
     return () => io.disconnect()
-  }, [])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [linkKey])
 
   // Mobile menu: lock scroll, close on Escape, manage focus
   useEffect(() => {
@@ -84,13 +94,13 @@ export default function Nav({ ready }) {
         transition={{ duration: 0.7, ease: EASE }}
       >
         <div className="nav-inner">
-          <a href="#top" className="nav-logo" aria-label="Found47 home">
-            <img src={logo} alt="" width={420} height={115} />
+          <a href="#top" className="nav-logo" aria-label={`${brand.name} home`}>
+            <img src={brand.logo} alt="" width={420} height={115} />
           </a>
 
           <nav aria-label="Main" className="nav-main">
             <ul className="nav-links" onPointerLeave={() => setHover(null)}>
-              {LINKS.map(([href, label]) => (
+              {BAR_LINKS.map(([href, label]) => (
                 <li key={href}>
                   <a
                     href={href}
@@ -114,7 +124,7 @@ export default function Nav({ ready }) {
           </nav>
 
           <div className="nav-end">
-            <Button href="#calc" variant="light" className="nav-cta">Check price</Button>
+            {show.rates && <Button href="#calc" variant="light" className="nav-cta">Check price</Button>}
             <button
               ref={toggleRef}
               type="button"
@@ -146,7 +156,7 @@ export default function Nav({ ready }) {
             <span className="orb menu-orb" aria-hidden="true" />
             <nav aria-label="Menu">
               <ul className="menu-links">
-                {[...LINKS, ['#calc', 'Check price']].map(([href, label], i) => (
+                {[...LINKS, ...(show.rates ? [['#calc', 'Check price']] : [])].map(([href, label], i) => (
                   <li key={href}>
                     <motion.a
                       href={href}
@@ -171,13 +181,17 @@ export default function Nav({ ready }) {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.6, delay: 0.6 }}
             >
-              <a href={`https://wa.me/${WHATSAPP}`} target="_blank" rel="noopener">
-                <Icon name="chat" /> {WHATSAPP_LABEL}
-              </a>
-              <a href={`https://instagram.com/${INSTAGRAM}`} target="_blank" rel="noopener">
-                <Icon name="instagram" /> @{INSTAGRAM}
-              </a>
-              <p>Create. Connect. Curate.</p>
+              {contact.whatsapp && (
+                <a href={whatsappLink(contact)} target="_blank" rel="noopener">
+                  <Icon name="chat" /> {contact.phone || contact.whatsapp}
+                </a>
+              )}
+              {contact.instagram && (
+                <a href={instagramLink(contact.instagram)} target="_blank" rel="noopener">
+                  <Icon name="instagram" /> @{contact.instagram.replace(/^@/, '')}
+                </a>
+              )}
+              {brand.tagline && <p>{brand.tagline}</p>}
             </motion.div>
           </motion.div>
         )}

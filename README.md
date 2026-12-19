@@ -1,26 +1,73 @@
-# Found47 website
+# Found47 website and admin dashboard
 
-React + Vite. Needs Node 20.19 or newer.
+React + Vite, with Supabase for the database, sign-in and media storage. Needs Node 20.19 or newer.
 
     npm install
-    npm run dev            # local development
-    npm run build          # production site in dist/
-    npm run build:single   # one self-contained HTML file in dist-single/
+    npm run dev            # website at http://localhost:5173, dashboard at /admin/
+    npm run build          # production site + dashboard in dist/
+    npm run build:single   # the public site as one HTML file in dist-single/ (no dashboard)
 
-Edit content, rates and contact details in `src/data.js`.
-Price rules are in `src/pricing.js` (Saturday and Sunday count as weekend).
+## How it works
 
-## Testimonials
+- **Website (`/`)** shows the latest *published* version of the content, loaded from Supabase.
+  If the database can't be reached, it shows the last version the browser saw, or the
+  built-in content in `src/content/defaults.js`.
+- **Dashboard (`/admin/`)** edits a single *draft*. Save the draft, preview it
+  (`/?preview=draft`, staff only), then publish. Every publish is kept in **Versions** and can be
+  previewed or restored.
+- Bookings, enquiries, notes, reminders, blocked dates and media are saved immediately
+  (they are not part of the draft).
+- Enquiries come from the website's enquiry form and price calculator. The price calculator still
+  opens WhatsApp as before, and also records the request.
 
-The testimonials slider stays hidden until you add real guest quotes to
-`TESTIMONIALS` in `src/data.js`, as `[quote, name, event]`.
+## First-time setup
 
-## Motion and structure
+1. Create a Supabase project. Copy `.env.example` to `.env` and fill in the URL and publishable key
+   (Project Settings → API).
+2. Put the database connection string and the owner's email in `.env.local` (never commit it):
+
+       SUPABASE_DB_URL=postgresql://postgres:<password>@db.<ref>.supabase.co:5432/postgres
+       OWNER_EMAIL=you@example.com
+
+3. Run `npm run db:setup`. This creates the tables, security rules and the `media` storage bucket.
+   It is safe to run again after updates.
+4. Open `/admin/`, choose **Request access** and sign up with the owner email. Confirm the email;
+   that account becomes the owner.
+5. In the dashboard, click **Import current website**. It uploads the site's photos to cloud
+   storage, copies all text into the database and publishes version 1.
+
+Recommended Supabase settings (Authentication):
+
+- **URL configuration**: set the Site URL to your live domain and add `https://<your-domain>/admin/`
+  (and `http://localhost:5173/admin/` for development) to the redirect URLs, so confirmation and
+  password-reset emails link back to the dashboard.
+- Sign-ups can stay on: new accounts have no access until the owner approves them under **Team**.
+
+## Roles
+
+| Role   | Can do |
+| ------ | ------ |
+| Owner  | Everything, plus approve team members and change roles |
+| Admin  | Publish and restore versions, bookings and enquiries, calendar |
+| Editor | Edit website content, venues, offers, settings and media (drafts only); no customer data |
+
+Permissions are enforced by the database (row-level security and checked functions in
+`supabase/setup.sql`), not just hidden in the dashboard.
+
+## Code map
+
+- `src/content/defaults.js`: the content document's shape and Found47's original content.
+- `src/site/`: loading published/preview content, branding (colours, fonts, SEO), availability.
+- `src/components/`: public website sections. Every section reads from the content document.
+- `src/admin/`: the dashboard (`pages/` for each screen, `media.jsx` for uploads, cropping and the
+  picker, `store.jsx` for the draft, `api.js` for database calls).
+- `supabase/setup.sql`: database schema, security rules and storage policies.
+- `scripts/db.mjs`: `setup`, `status`, `make-owner <email>`.
+- `src/pricing.js`: price rules (Saturday and Sunday count as weekend).
+
+## Motion
 
 - `src/lib/motion.js`: shared easing and entrance animations (Framer Motion).
 - `src/lib/scroll.js`: smooth scrolling (Lenis), in-page links, scroll locking.
-- `src/components/ui/`: reusable pieces (Button, Counter, Reveal/Title, Cursor, Icon).
-- The pinned sideways photo gallery uses GSAP ScrollTrigger. It loads only on
-  screens wider than 860px, so phones never download it.
-- Everything respects the visitor's reduced-motion setting: no intro, no
-  pinning, and content appears without animation.
+- The pinned sideways gallery uses GSAP ScrollTrigger, loaded only on screens wider than 860px.
+- Everything respects the visitor's reduced-motion setting.

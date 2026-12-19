@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import { motion, useSpring } from 'framer-motion'
-import { EVENTS } from '../data.js'
+import { rich } from '../content/Rich.jsx'
+import { useContent } from '../site/SiteContext.jsx'
 import { fadeUp } from '../lib/motion.js'
 import Icon from './ui/Icon.jsx'
 import { Reveal, Stagger, Title } from './ui/Reveal.jsx'
@@ -8,7 +9,7 @@ import { Reveal, Stagger, Title } from './ui/Reveal.jsx'
 const TONES = ['rose', 'light', 'navy', 'sage', 'light', 'rose']
 const TILT = { stiffness: 160, damping: 18, mass: 0.5 }
 
-function EventCard({ title, text, photo, index, onPick }) {
+function EventCard({ title, text, photo, index, onPick, sections }) {
   const ref = useRef(null)
   const rotateX = useSpring(0, TILT)
   const rotateY = useSpring(0, TILT)
@@ -32,7 +33,7 @@ function EventCard({ title, text, photo, index, onPick }) {
   return (
     <motion.a
       ref={ref}
-      href="#calc"
+      href={sections.rates ? '#calc' : '#contact'}
       className={`event tone-${TONES[index % TONES.length]} ${photo ? 'event-wide' : ''}`}
       variants={fadeUp}
       style={{ rotateX, rotateY, transformPerspective: 1100 }}
@@ -48,7 +49,7 @@ function EventCard({ title, text, photo, index, onPick }) {
           <p>{text}</p>
         </div>
         <span className="event-cta">
-          Price this event
+          {sections.rates ? 'Price this event' : 'Enquire'}
           <span className="event-arrow"><Icon name="arrowUpRight" size={16} strokeWidth={2} /></span>
         </span>
       </div>
@@ -63,21 +64,22 @@ function EventCard({ title, text, photo, index, onPick }) {
 
 // Each card prefills the event type in the price calculator and scrolls to it
 export default function Events({ onPick }) {
+  const { services, sections } = useContent()
   return (
     <section id="host" className="section events" tabIndex={-1}>
       <div className="wrap">
         <div className="section-head split">
           <div>
-            <Reveal as="p" className="eyebrow">What you can host</Reveal>
-            <Title>Any good event, in <em>one beautiful room.</em></Title>
+            {services.eyebrow && <Reveal as="p" className="eyebrow">{services.eyebrow}</Reveal>}
+            <Title>{rich(services.heading)}</Title>
           </div>
-          <Reveal as="p" className="section-note" delay={0.2}>
-            Pick an event to see its price for your date.
-          </Reveal>
+          {services.note && (
+            <Reveal as="p" className="section-note" delay={0.2}>{services.note}</Reveal>
+          )}
         </div>
         <Stagger className="bento" gap={0.09}>
-          {EVENTS.map(([title, text, photo], i) => (
-            <EventCard key={title} title={title} text={text} photo={photo} index={i} onPick={onPick} />
+          {services.items.map((item, i) => (
+            <EventCard key={item.id ?? i} title={item.title} text={item.text} photo={item.image} index={i} onPick={onPick} sections={sections} />
           ))}
         </Stagger>
       </div>

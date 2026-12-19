@@ -10,6 +10,7 @@ const slide = {
   exit: (dir) => ({ x: dir > 0 ? '-22%' : '22%', opacity: 0, scale: 0.96, transition: { duration: 0.5, ease: EASE } }),
 }
 
+// items: [{ url, caption, alt, kind: 'image' | 'video', poster }]
 // Full-screen photo viewer on the native <dialog>, which brings focus trapping,
 // Escape to close and focus return. Arrow keys, swipe and thumbnails move between photos.
 export default function Lightbox({ photos, index, setIndex }) {
@@ -79,8 +80,12 @@ export default function Lightbox({ photos, index, setIndex }) {
                   else if (offset.x > 70 || velocity.x > 500) step(-1)
                 }}
               >
-                <img src={photos[index][0]} alt={photos[index][2]} draggable={false} width={528} height={630} />
-                <figcaption>{photos[index][1]}</figcaption>
+                {photos[index].kind === 'video' ? (
+                  <video src={photos[index].url} poster={photos[index].poster || undefined} controls playsInline autoPlay aria-label={photos[index].alt || photos[index].caption} />
+                ) : (
+                  <img src={photos[index].url} alt={photos[index].alt ?? ''} draggable={false} width={528} height={630} />
+                )}
+                {photos[index].caption && <figcaption>{photos[index].caption}</figcaption>}
               </motion.figure>
             </AnimatePresence>
             <button type="button" className="lb-btn lb-prev" onClick={() => step(-1)} aria-label="Previous photo">
@@ -92,15 +97,15 @@ export default function Lightbox({ photos, index, setIndex }) {
           </div>
 
           <div className="lb-thumbs">
-            {photos.map(([src, caption], i) => (
+            {photos.map((p, i) => (
               <button
                 type="button"
-                key={caption}
-                aria-label={`Photo ${i + 1}: ${caption}`}
+                key={p.id ?? i}
+                aria-label={`Photo ${i + 1}${p.caption ? ': ' + p.caption : ''}`}
                 aria-current={i === index ? 'true' : undefined}
                 onClick={() => go(i, i > index ? 1 : -1)}
               >
-                <img src={src} alt="" width={528} height={630} loading="lazy" />
+                <Thumb item={p} />
               </button>
             ))}
           </div>
@@ -108,4 +113,11 @@ export default function Lightbox({ photos, index, setIndex }) {
       )}
     </dialog>
   )
+}
+
+export function Thumb({ item, ...rest }) {
+  if (item.kind === 'video' && !item.poster) {
+    return <video src={item.url + '#t=0.1'} muted playsInline preload="metadata" {...rest} />
+  }
+  return <img src={item.kind === 'video' ? item.poster : item.url} alt="" width={528} height={630} loading="lazy" decoding="async" {...rest} />
 }

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useInView, useReducedMotion } from 'framer-motion'
-import { TESTIMONIALS } from '../data.js'
+import { rich } from '../content/Rich.jsx'
+import { useContent } from '../site/SiteContext.jsx'
 import { EASE } from '../lib/motion.js'
 import Icon from './ui/Icon.jsx'
 import { Reveal, Title } from './ui/Reveal.jsx'
@@ -28,7 +29,7 @@ function Slider({ items }) {
     return () => clearTimeout(t)
   }, [index, inView, paused, reduce, count])
 
-  const [quote, name, event] = items[index]
+  const { quote, name, event } = items[index]
 
   return (
     <div
@@ -89,17 +90,18 @@ function Slider({ items }) {
   )
 }
 
-// Shows only once real quotes are added to TESTIMONIALS in data.js
+// Real guest quotes only, added in the admin dashboard. Hidden while the list is empty.
 export default function Testimonials() {
-  if (!TESTIMONIALS.length) return null
+  const { testimonials } = useContent()
+  if (!testimonials.items.length) return null
   return (
     <section className="section testimonials">
       <div className="wrap">
         <div className="section-head">
-          <Reveal as="p" className="eyebrow">Kind words</Reveal>
-          <Title>What our <em>guests say.</em></Title>
+          {testimonials.eyebrow && <Reveal as="p" className="eyebrow">{testimonials.eyebrow}</Reveal>}
+          <Title>{rich(testimonials.heading)}</Title>
         </div>
-        <Slider items={TESTIMONIALS} />
+        <Slider items={testimonials.items} />
       </div>
     </section>
   )

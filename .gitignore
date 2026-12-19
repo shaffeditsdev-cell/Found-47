@@ -13,3 +13,7 @@ dist-single/
 Thumbs.db
 .vscode/
 .idea/
+
+# Keep the example env file
+!.env.example
+!.env.production

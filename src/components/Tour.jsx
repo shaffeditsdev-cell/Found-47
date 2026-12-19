@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
-import { PHOTOS } from '../data.js'
+import { rich } from '../content/Rich.jsx'
+import { useContent } from '../site/SiteContext.jsx'
 import { EASE, VIEWPORT } from '../lib/motion.js'
 import { addScrollListener } from '../lib/scroll.js'
-import Lightbox from './Lightbox.jsx'
+import Lightbox, { Thumb } from './Lightbox.jsx'
+import Icon from './ui/Icon.jsx'
 import { Reveal, Title } from './ui/Reveal.jsx'
 
 const PINNED = '(min-width: 861px) and (prefers-reduced-motion: no-preference)'
@@ -50,6 +52,8 @@ function pinGallery(gsap, { section, pin, track, bar }) {
 // Desktop: the section pins and the photos travel sideways as you scroll down.
 // Touch, small screens and reduced motion get a native swipe row instead.
 export default function Tour() {
+  const { gallery } = useContent()
+  const PHOTOS = gallery.items
   const [open, setOpen] = useState(null) // index of the enlarged photo
   const sectionRef = useRef(null)
   const pinRef = useRef(null)
@@ -94,16 +98,16 @@ export default function Tour() {
       <div className="tour-pin" ref={pinRef}>
         <div className="tour-track" ref={trackRef}>
           <div className="tour-intro">
-            <Reveal as="p" className="eyebrow">Take a tour</Reveal>
-            <Title>Take a <em>look around.</em></Title>
-            <Reveal as="p" className="tour-note" delay={0.15}>Tap any photo to see it larger.</Reveal>
+            {gallery.eyebrow && <Reveal as="p" className="eyebrow">{gallery.eyebrow}</Reveal>}
+            <Title>{rich(gallery.heading)}</Title>
+            {gallery.note && <Reveal as="p" className="tour-note" delay={0.15}>{gallery.note}</Reveal>}
             <div className="tour-progress" aria-hidden="true"><span ref={barRef} /></div>
           </div>
 
           <ul className="tour-shots">
-            {PHOTOS.map(([src, caption, alt], i) => (
-              <li className="shot" key={caption}>
-                <button type="button" onClick={() => setOpen(i)} data-cursor="View">
+            {PHOTOS.map((p, i) => (
+              <li className="shot" key={p.id ?? i}>
+                <button type="button" onClick={() => setOpen(i)} data-cursor={p.kind === 'video' ? 'Play' : 'View'}>
                   <motion.span
                     className="shot-media"
                     initial={{ clipPath: 'inset(12% 12% 12% 12%)', opacity: 0 }}
@@ -112,12 +116,15 @@ export default function Tour() {
                     transition={{ duration: 1.2, ease: EASE }}
                   >
                     <span className="shot-par">
-                      <img src={src} alt={alt} loading="lazy" decoding="async" width={528} height={630} />
+                      {p.kind === 'video' ? <Thumb item={p} aria-hidden="true" /> : (
+                        <img src={p.url} alt={p.alt ?? ''} loading="lazy" decoding="async" width={528} height={630} />
+                      )}
                     </span>
+                    {p.kind === 'video' && <span className="shot-play" aria-label="Video"><Icon name="play" size={20} /></span>}
                   </motion.span>
                   <span className="shot-caption">
                     <i>{String(i + 1).padStart(2, '0')}</i>
-                    {caption}
+                    {p.caption}
                   </span>
                 </button>
               </li>

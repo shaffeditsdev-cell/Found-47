@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import { motion, useScroll, useSpring, useTransform } from 'framer-motion'
-import ringlight from '../assets/ringlight.jpg'
-import { HERO_PHOTO } from '../data.js'
+import { rich } from '../content/Rich.jsx'
+import { useContent } from '../site/SiteContext.jsx'
 import { EASE, EASE_IN_OUT } from '../lib/motion.js'
 import Button from './ui/Button.jsx'
 import Counter from './ui/Counter.jsx'
@@ -10,8 +10,26 @@ import { Title } from './ui/Reveal.jsx'
 
 const TILT = { stiffness: 90, damping: 20, mass: 0.6 }
 
+// "1,300" counts up to 1,300; "1 to 8" keeps "1 to " and counts the 8; text stays text
+function StatValue({ value, play }) {
+  const m = String(value).match(/^(.*?)(\d[\d,]*)(\D*)$/)
+  if (!m) return value
+  const n = Number(m[2].replace(/,/g, ''))
+  const from = m[1] ? Math.min(1, n) : 0
+  return (
+    <>
+      {m[1]}
+      <Counter value={n} from={from} play={play} duration={n > 100 ? 2 : 1.4} />
+      {m[3]}
+    </>
+  )
+}
+
 export default function Hero({ ready }) {
+  const { hero, brand, sections } = useContent()
   const ref = useRef(null)
+  const media = hero.media ?? {}
+  const bg = hero.background ?? {}
 
   // Layers drift at different speeds as the hero scrolls away
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
@@ -47,27 +65,34 @@ export default function Hero({ ready }) {
         <span className="orb orb-2" />
         <span className="orb orb-3" />
         <div className="hero-floor"><div className="hero-floor-tiles" /></div>
+        {bg.type === 'image' && bg.url && (
+          <img className="hero-backdrop" src={bg.url} alt="" style={{ opacity: bg.opacity ?? 0.35 }} />
+        )}
+        {bg.type === 'video' && bg.url && (
+          <video className="hero-backdrop" src={bg.url} autoPlay muted loop playsInline style={{ opacity: bg.opacity ?? 0.35 }} />
+        )}
       </div>
 
       <div className="wrap hero-grid">
         <motion.div className="hero-copy" style={{ y: copyY, opacity: copyOpacity }}>
-          <motion.p className="eyebrow" {...fade(0.05)}>Create. Connect. Curate.</motion.p>
-          <Title as="h1" play={ready} delay={0.15}>
-            A space made for <span className="nowrap"><em>ideas</em>,</span> celebrations and gatherings.
-          </Title>
-          <motion.p className="hero-lead" {...fade(0.55)}>
-            A 1,300 sq ft event space with a clean, good-looking interior. Bring your idea and the room does the rest.
-            Book it by the hour, for half a day or for a full day.
-          </motion.p>
+          {hero.eyebrow && <motion.p className="eyebrow" {...fade(0.05)}>{hero.eyebrow}</motion.p>}
+          <Title as="h1" play={ready} delay={0.15}>{rich(hero.heading)}</Title>
+          {hero.description && <motion.p className="hero-lead" {...fade(0.55)}>{hero.description}</motion.p>}
           <motion.div className="actions" {...fade(0.7)}>
-            <Button href="#calc" variant="light">Check your date</Button>
-            <Button href="#tour" variant="ghost-light" icon="arrowDown">Take a tour</Button>
+            {sections.rates ? (
+              <Button href="#calc" variant="light">Check your date</Button>
+            ) : sections.contact && (
+              <Button href="#contact" variant="light">Enquire now</Button>
+            )}
+            {sections.gallery && <Button href="#tour" variant="ghost-light" icon="arrowDown">Take a tour</Button>}
           </motion.div>
-          <motion.div className="stats" {...fade(0.85)}>
-            <div><b><Counter value={1300} play={ready} duration={2} /></b><span>sq ft of event space</span></div>
-            <div><b>1 to <Counter value={8} from={1} play={ready} duration={1.4} /></b><span>hours per booking</span></div>
-            <div><b>AC + Wi-Fi</b><span>included</span></div>
-          </motion.div>
+          {hero.stats?.length > 0 && (
+            <motion.div className="stats" {...fade(0.85)}>
+              {hero.stats.map((st, i) => (
+                <div key={i}><b><StatValue value={st.value} play={ready} /></b><span>{st.label}</span></div>
+              ))}
+            </motion.div>
+          )}
         </motion.div>
 
         <div className="hero-visual">
@@ -79,28 +104,46 @@ export default function Hero({ ready }) {
               animate={ready ? { clipPath: 'inset(0% 0% 0% 0%)' } : {}}
               transition={{ duration: 1.4, ease: EASE_IN_OUT, delay: 0.25 }}
             >
-              <motion.img
-                src={HERO_PHOTO}
-                alt="Rows of white chairs under glowing ceiling beams"
-                width={528}
-                height={630}
-                fetchPriority="high"
-                style={{ y: photoY }}
-                initial={{ scale: 1.45 }}
-                animate={ready ? { scale: 1.18 } : {}}
-                transition={{ duration: 1.8, ease: EASE, delay: 0.25 }}
-              />
+              {media.type === 'video' ? (
+                <motion.video
+                  src={media.url}
+                  poster={media.poster || undefined}
+                  aria-label={media.alt || undefined}
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  width={528}
+                  height={630}
+                  style={{ y: photoY }}
+                  initial={{ scale: 1.45 }}
+                  animate={ready ? { scale: 1.18 } : {}}
+                  transition={{ duration: 1.8, ease: EASE, delay: 0.25 }}
+                />
+              ) : (
+                <motion.img
+                  src={media.url}
+                  alt={media.alt ?? ''}
+                  width={528}
+                  height={630}
+                  fetchPriority="high"
+                  style={{ y: photoY }}
+                  initial={{ scale: 1.45 }}
+                  animate={ready ? { scale: 1.18 } : {}}
+                  transition={{ duration: 1.8, ease: EASE, delay: 0.25 }}
+                />
+              )}
             </motion.div>
 
-            <motion.div
+            {hero.accentImage && <motion.div
               className="hero-orbit"
               style={{ y: orbitY, z: 70 }}
               initial={{ scale: 0, opacity: 0 }}
               animate={ready ? { scale: 1, opacity: 1 } : {}}
               transition={{ duration: 1.1, ease: EASE, delay: 0.9 }}
             >
-              <img src={ringlight} alt="" width={528} height={630} />
-            </motion.div>
+              <img src={hero.accentImage} alt="" width={528} height={630} />
+            </motion.div>}
 
             <motion.div
               className="hero-badge"
@@ -115,7 +158,7 @@ export default function Hero({ ready }) {
                   <path id="badge-path" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0" />
                 </defs>
                 <text>
-                  <textPath href="#badge-path" textLength="272">CREATE · CONNECT · CURATE ·</textPath>
+                  <textPath href="#badge-path" textLength="272">{badgeText(brand.tagline)}</textPath>
                 </text>
               </svg>
               <Icon name="sparkle" size={22} strokeWidth={1.2} />
@@ -124,10 +167,16 @@ export default function Hero({ ready }) {
         </div>
       </div>
 
-      <motion.a href="#host" className="scroll-cue" {...fade(1.2)}>
+      <motion.a href={sections.services ? '#host' : '#main'} className="scroll-cue" {...fade(1.2)}>
         <span>Scroll</span>
         <i aria-hidden="true" />
       </motion.a>
     </header>
   )
+}
+
+// "Create. Connect. Curate." -> "CREATE · CONNECT · CURATE ·" for the circular badge
+function badgeText(tagline) {
+  const words = String(tagline || 'Create. Connect. Curate.').split(/[.·,!]+/).map((w) => w.trim()).filter(Boolean)
+  return words.map((w) => w.toUpperCase() + ' ·').join(' ')
 }

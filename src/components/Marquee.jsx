@@ -1,11 +1,11 @@
 import { motion, useScroll, useSpring, useTransform, useVelocity } from 'framer-motion'
-import { EVENTS } from '../data.js'
-
-const ITEMS = [...EVENTS.map(([title]) => title), 'Create. Connect. Curate.']
+import { useContent } from '../site/SiteContext.jsx'
 
 // Decorative ticker band; it leans with the speed of the scroll.
 // Hidden from screen readers because the same event list follows right after.
 export default function Marquee() {
+  const { services, brand } = useContent()
+  const ITEMS = [...new Set([...services.items.map((s) => s.title), brand.tagline].filter(Boolean))]
   const { scrollY } = useScroll()
   const velocity = useVelocity(scrollY)
   const skewX = useSpring(useTransform(velocity, [-2500, 0, 2500], [8, 0, -8], { clamp: true }), {
