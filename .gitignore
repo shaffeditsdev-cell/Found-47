@@ -1,0 +1,15 @@
+# Dependencies (restore with `npm install`)
+node_modules/
+
+# Build output (recreate with `npm run build` / `npm run build:single`)
+dist/
+dist-single/
+
+# Local and editor files
+.env
+.env.*
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
