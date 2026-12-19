@@ -82,7 +82,9 @@ export default function Rules() {
           {rules.groups.map((group, g) => (
             <Reveal key={g}>
               <h3>{group.title}</h3>
-              {group.items.map(({ title, text }, i) => <Rule key={i} index={i} title={title} text={text} />)}
+              <div className="acc-grid">
+                {group.items.map(({ title, text }, i) => <Rule key={i} index={i} title={title} text={text} />)}
+              </div>
             </Reveal>
           ))}
         </div>
