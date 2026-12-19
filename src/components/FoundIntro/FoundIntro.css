@@ -15,13 +15,13 @@
   background-size:260% 100%;background-position:120% 0}
 
 /* timeline */
-.fi--play .fi__orbs i{animation:fi-orb var(--d) ease-in-out var(--dl) infinite,fi-fade 1.4s ease .2s forwards}
-.fi--play .fi__g--l{animation:fi-letter .9s var(--ease) calc(.3s + var(--i)*.08s) forwards}
-.fi--play .fi__g--m{animation:fi-mark 1.1s var(--ease) .85s forwards}
-.fi--play .fi__g--t{animation:fi-tag .8s var(--ease) calc(1.5s + var(--i)*.25s) forwards}
-.fi--play .fi__logo::before{animation:fi-fade 1.4s ease .7s forwards}
-.fi--play .fi__shine{animation:fi-sweep 1.4s cubic-bezier(.5,0,.3,1) 2.1s forwards}
-.fi--out{animation:fi-out .8s cubic-bezier(.65,0,.35,1) forwards;pointer-events:none}
+.fi--play .fi__orbs i{animation:fi-orb var(--d) ease-in-out var(--dl) infinite,fi-fade .8s ease .1s forwards}
+.fi--play .fi__g--l{animation:fi-letter .55s var(--ease) calc(.15s + var(--i)*.04s) forwards}
+.fi--play .fi__g--m{animation:fi-mark .65s var(--ease) .45s forwards}
+.fi--play .fi__g--t{animation:fi-tag .5s var(--ease) calc(.8s + var(--i)*.15s) forwards}
+.fi--play .fi__logo::before{animation:fi-fade .8s ease .35s forwards}
+.fi--play .fi__shine{animation:fi-sweep .8s cubic-bezier(.5,0,.3,1) 1.1s forwards}
+.fi--out{animation:fi-out .5s cubic-bezier(.65,0,.35,1) forwards;pointer-events:none}
 .fi--out .fi__g{opacity:1} .fi--out .fi__orbs i{opacity:1}
 
 @keyframes fi-letter{from{opacity:0;transform:translateY(14px);filter:blur(7px)}to{opacity:1;transform:none;filter:blur(0)}}

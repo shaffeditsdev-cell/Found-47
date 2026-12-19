@@ -32,8 +32,8 @@ const ORBS = [
   [86, 46, 130, 17, 5, 0.14, '201,169,158'],
 ];
 
-const DURATION = 3600; // ms before auto-exit
-const EXIT_MS = 800;
+const DURATION = 2000; // ms before auto-exit
+const EXIT_MS = 500;
 
 // onExit fires as the fade-out begins, so the page can start its own entrance underneath
 export default function FoundIntro({ onDone, onExit, oncePerSession = true, showSkip = true }) {
