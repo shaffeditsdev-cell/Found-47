@@ -18,6 +18,13 @@ function check({ data, error }) {
 }
 
 // ---------- Auth & profile ----------
+// True when the database lets signed-out visitors use the dashboard (supabase/no-login.sql)
+export async function isOpenDashboard() {
+  const s = await client()
+  const { data, error } = await s.rpc('can', { min_role: 'admin' })
+  return !error && data === true
+}
+export const GUEST_PROFILE = { id: null, email: '', full_name: 'Found47 team', role: 'admin', guest: true }
 export async function myProfile(userId) {
   const s = await client()
   return check(await s.from('profiles').select('*').eq('id', userId).maybeSingle())
@@ -80,7 +87,6 @@ const EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'im
 export async function uploadFile(blob, { name, folder = 'library', onProgress, signal } = {}) {
   const s = await client()
   const { data: { session } } = await s.auth.getSession()
-  if (!session) throw new Error('Your session expired. Please sign in again.')
   const type = blob.type || 'application/octet-stream'
   const stamp = new Date().toISOString().slice(0, 10)
   const path = `${folder}/${stamp}/${safeName(name)}-${Math.random().toString(36).slice(2, 8)}.${EXT[type] ?? 'bin'}`
@@ -88,7 +94,8 @@ export async function uploadFile(blob, { name, folder = 'library', onProgress, s
   await new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest()
     xhr.open('POST', `${SUPABASE_URL}/storage/v1/object/${MEDIA_BUCKET}/${path}`)
-    xhr.setRequestHeader('Authorization', `Bearer ${session.access_token}`)
+    // Signed out (no-login mode): the publishable key alone acts as the public role
+    if (session) xhr.setRequestHeader('Authorization', `Bearer ${session.access_token}`)
     xhr.setRequestHeader('apikey', SUPABASE_KEY)
     xhr.setRequestHeader('Content-Type', type)
     xhr.setRequestHeader('cache-control', 'max-age=31536000')
@@ -136,7 +143,7 @@ export async function listNotes(bookingId) {
 }
 export async function addNote(bookingId, body, user) {
   const s = await client()
-  return check(await s.from('booking_notes').insert({ booking_id: bookingId, body, author: user.id, author_email: user.email }).select().single())
+  return check(await s.from('booking_notes').insert({ booking_id: bookingId, body, author: user.id, author_email: user.email ?? 'Dashboard' }).select().single())
 }
 export async function deleteNote(id) {
   const s = await client()

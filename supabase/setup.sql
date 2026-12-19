@@ -356,3 +356,7 @@ create policy media_objects_update on storage.objects for update to authenticate
 drop policy if exists media_objects_delete on storage.objects;
 create policy media_objects_delete on storage.objects for delete to authenticated
   using (bucket_id = 'media' and public.can('editor'));
+-- Deleting through the Storage API needs to read the object row (the bucket is public anyway)
+drop policy if exists media_objects_read on storage.objects;
+create policy media_objects_read on storage.objects for select to authenticated
+  using (bucket_id = 'media');

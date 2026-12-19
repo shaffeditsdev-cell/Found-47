@@ -32,10 +32,8 @@ function writeCache(data) {
 
 export async function loadPreview({ version }) {
   const sb = await getSupabase()
-  const { data: { session } } = await sb.auth.getSession()
-  if (!session) throw new Error('Sign in to the admin dashboard to see previews.')
   const { data, error } = await sb.rpc('get_preview_site', { version_id: version })
-  if (error) throw new Error(error.message)
+  if (error) throw new Error(/not allowed|permission/i.test(error.message) ? 'Sign in to the admin dashboard to see previews.' : error.message)
   if (!data) throw new Error('There is nothing to preview yet.')
   return mergeContent(data)
 }

@@ -11,6 +11,7 @@ export default function AdminApp() {
   const [session, setSession] = useState(undefined)
   const [profile, setProfile] = useState(undefined)
   const [recovery, setRecovery] = useState(false)
+  const [open, setOpen] = useState(undefined) // no-login mode switched on in the database?
 
   useEffect(() => {
     if (!isConfigured) return
@@ -27,6 +28,9 @@ export default function AdminApp() {
 
   const userId = session?.user?.id
   const signedOut = session === null
+  useEffect(() => {
+    if (signedOut) api.isOpenDashboard().then(setOpen).catch(() => setOpen(false))
+  }, [signedOut])
   // Keyed on the user id only: token refreshes must not reload (and unmount) the dashboard
   useEffect(() => {
     if (!userId) { setProfile(signedOut ? null : undefined); return }
@@ -41,7 +45,18 @@ export default function AdminApp() {
       </AuthScreen>
     )
   }
-  if (session === undefined || (session && profile === undefined)) return <div className="boot"><Spinner /></div>
+  if (session === undefined || (session && profile === undefined) || (!session && open === undefined)) return <div className="boot"><Spinner /></div>
+
+  // No-login mode: straight into the dashboard
+  if (!session && open) {
+    return (
+      <UIProvider>
+        <AuthProvider value={{ user: { id: null, email: null }, profile: api.GUEST_PROFILE, role: 'admin', guest: true, setProfile: () => {} }}>
+          <Shell />
+        </AuthProvider>
+      </UIProvider>
+    )
+  }
 
   return (
     <UIProvider>

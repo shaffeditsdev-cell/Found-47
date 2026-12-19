@@ -48,7 +48,7 @@ export default function Shell() {
 }
 
 function Frame() {
-  const { role, profile } = useAuth()
+  const { role, profile, guest } = useAuth()
   const draft = useDraft()
   const bookings = useBookings()
   const { parts } = useRoute()
@@ -86,10 +86,12 @@ function Frame() {
           <a href="/" target="_blank" rel="noopener" title="Open the live website"><Icon name="external" /><span>View website</span></a>
           <div className="side-user">
             <span className="avatar">{(profile.full_name || profile.email)[0].toUpperCase()}</span>
-            <div><b>{profile.full_name || profile.email}</b><small>{profile.role}</small></div>
-            <button type="button" className="icon-btn" aria-label="Sign out" title="Sign out" onClick={async () => (await api.client()).auth.signOut()}>
-              <Icon name="logout" />
-            </button>
+            <div><b>{profile.full_name || profile.email}</b><small>{guest ? 'No-login mode' : profile.role}</small></div>
+            {!guest && (
+              <button type="button" className="icon-btn" aria-label="Sign out" title="Sign out" onClick={async () => (await api.client()).auth.signOut()}>
+                <Icon name="logout" />
+              </button>
+            )}
           </div>
         </div>
       </aside>

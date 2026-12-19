@@ -43,6 +43,16 @@ Recommended Supabase settings (Authentication):
   password-reset emails link back to the dashboard.
 - Sign-ups can stay on: new accounts have no access until the owner approves them under **Team**.
 
+## No-login mode (temporary)
+
+Running `supabase/no-login.sql` in the Supabase SQL Editor makes `/admin/` open without signing in, with
+admin rights (edit, publish, bookings, calendar, media). **Anyone with the link can then do this and see
+customer enquiries.** Turn it off at any time, instantly, with:
+
+    update public.app_config set value = 'false' where key = 'open_dashboard';
+
+The login page comes back automatically. Re-running `setup.sql` also removes no-login mode.
+
 ## Roles
 
 | Role   | Can do |

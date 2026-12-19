@@ -13,7 +13,9 @@ const COLOR_LABELS = { ink: 'Dark sections', navy: 'Main brand colour', sage: 'S
 
 export default function Settings() {
   const { parts } = useRoute()
-  const tab = TABS.some(([id]) => id === parts[1]) ? parts[1] : 'contact'
+  const { guest } = useAuth()
+  const tabs = guest ? TABS.filter(([id]) => id !== 'account') : TABS
+  const tab = tabs.some(([id]) => id === parts[1]) ? parts[1] : 'contact'
   return (
     <>
       <div className="page-head">
@@ -23,7 +25,7 @@ export default function Settings() {
         </div>
       </div>
       <div className="tabs" role="tablist">
-        {TABS.map(([id, label]) => <a key={id} role="tab" href={`#/settings/${id}`} aria-selected={tab === id} className={tab === id ? 'is-on' : ''}>{label}</a>)}
+        {tabs.map(([id, label]) => <a key={id} role="tab" href={`#/settings/${id}`} aria-selected={tab === id} className={tab === id ? 'is-on' : ''}>{label}</a>)}
       </div>
       {tab === 'contact' && <ContactSettings />}
       {tab === 'branding' && <Branding />}
