@@ -38,7 +38,7 @@ export const DEFAULT_CONTENT = {
     tagline: 'Create. Connect. Curate.',
     logo,                 // nav logo (light, for dark backgrounds)
     logoFull: logoTagline, // footer logo with tagline
-    colors: { ink: '#121d31', navy: '#1e3150', sage: '#96a8a2', cream: '#f6f1e7', rose: '#c9a99e' },
+    colors: { ink: '#3c4945', navy: '#3c4945', sage: '#96a8a2', cream: '#f6f1e7', rose: '#c9a99e' },
     fonts: { heading: 'Montserrat', accent: 'Instrument Serif', body: 'Montserrat' },
   },
 
