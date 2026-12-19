@@ -157,14 +157,13 @@ function ServicesPanel() {
     <>
       <Card title="Section text"><SectionText path="services" /></Card>
       <Card title="Event types">
-        <p className="card-note">Each card prefills the price calculator. Cards with a photo are shown wide.</p>
+        <p className="card-note">Each card prefills the price calculator. Cards are numbered in this order and get a soft pastel colour automatically.</p>
         <ListEditor items={content.services.items} onChange={(v) => update(['services', 'items'], v)}
           newItem={() => ({ id: newId(), title: '', text: '', image: '' })} addLabel="Add event type" itemLabel={(s) => s.title}
           render={(s, set) => (
             <div className="grid2">
               <Text label="Name" value={s.title} onChange={(v) => set({ title: v })} />
               <Text label="Short description" value={s.text} onChange={(v) => set({ text: v })} />
-              <MediaField label="Photo (optional)" value={s.image} onChange={(v) => set({ image: v })} aspect={528 / 630} />
             </div>
           )} />
       </Card>
