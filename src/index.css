@@ -979,12 +979,19 @@ h3 { font-size: 20px; font-weight: 600; line-height: 1.3; letter-spacing: -.01em
   /* Compact phone layout: less scrolling */
   :root { --section: 68px; }
   .field-row { gap: 10px; }
-  .tariffs { gap: 12px; }
-  .tariff { padding: 20px 22px; }
-  .tariff header { margin-bottom: 6px; }
-  .tariff h3 { font-size: 24px; }
-  .row { padding: 12px 0; }
-  .row strong { font-size: 26px; }
+  .tariffs { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .tariff { padding: 16px 14px; border-radius: 18px; }
+  .tariff header { flex-direction: column; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
+  .tariff h3 { font-size: 21px; }
+  .tariff .pill { padding: 4px 9px; font-size: 9.5px; letter-spacing: .1em; }
+  .row { flex-direction: column; align-items: flex-start; gap: 4px; padding: 10px 0; }
+  .row b { font-size: 13px; }
+  .row small { font-size: 11.5px; }
+  .row strong { text-align: left; font-size: 22px; }
+  .row strong small { font-size: 11px; margin-top: 2px; }
+  .inc { display: grid; grid-template-columns: 1fr 1fr; }
+  .inc li { border-radius: 14px; line-height: 1.3; }
+  .inc li svg { flex: none; }
   .calc { padding: 22px; margin-top: 12px; gap: 22px; }
   .calc-fields { gap: 18px; }
   .chip { height: 40px; }
@@ -1000,6 +1007,28 @@ h3 { font-size: 20px; font-weight: 600; line-height: 1.3; letter-spacing: -.01em
   .venue-media { min-height: 220px; }
   .venue-body { gap: 12px; padding: 22px; }
   .venue-amenities { display: none; }
+  .venue-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .venue-grid.is-single { grid-template-columns: 1fr; }
+  .venue-packages { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .venue-packages li {
+    flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 8px;
+    padding: 12px 14px; border: 1px solid rgba(246, 241, 231, .14); border-radius: 14px;
+  }
+  .venue-packages b { font-size: 14px; }
+  .venue-packages small { font-size: 12px; line-height: 1.35; }
+  .venue-packages strong { font-size: 22px; }
+  .venue-foot { margin-top: 2px; }
+  .venue-price { font-size: 24px; }
+  /* Smaller venues sit two to a row */
+  .venue:not(.is-featured) .venue-media { min-height: 130px; }
+  .venue:not(.is-featured) .venue-body { gap: 8px; padding: 14px; }
+  .venue:not(.is-featured) h3 { font-size: 20px; }
+  .venue:not(.is-featured) .venue-desc { font-size: 13px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .venue:not(.is-featured) .venue-facts { font-size: 12px; gap: 6px 12px; }
+  .venue:not(.is-featured) .venue-packages { grid-template-columns: 1fr; }
+  .venue:not(.is-featured) .venue-price { font-size: 18px; }
+  .venue:not(.is-featured) .venue-foot { gap: 10px; }
+  .venue:not(.is-featured) .venue-foot .btn { width: 100%; justify-content: space-between; }
   .contact-list { margin-top: 24px; gap: 8px; }
   .contact-card { padding: 22px 18px; }
   .enquiry { gap: 14px; }
