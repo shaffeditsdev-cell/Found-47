@@ -2,6 +2,7 @@ import { motion } from 'framer-motion'
 import { rich } from '../content/Rich.jsx'
 import { EASE, fadeUp } from '../lib/motion.js'
 import { useContent } from '../site/SiteContext.jsx'
+import EventArt from './EventArt.jsx'
 import Icon from './ui/Icon.jsx'
 import { Reveal, Stagger, Title } from './ui/Reveal.jsx'
 
@@ -18,6 +19,7 @@ function EventCard({ title, text, index, onPick, sections }) {
       transition={{ duration: 0.5, ease: EASE }}
       onClick={() => onPick(title)}
     >
+      <EventArt title={title} index={index} />
       <span className="event-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
       <div className="event-body">
         <h3>{title}</h3>

@@ -1,0 +1,43 @@
+/* Drawings on the event cards */
+.event { position: relative; overflow: hidden; isolation: isolate; }
+.event-art { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.event-art-top, .event-art-scene { position: absolute; right: 0; }
+.event-art-top { top: 0; width: min(80%, 330px); aspect-ratio: 320 / 80; }
+/* Leaves room for the button on narrow cards */
+.event-art-scene { bottom: 0; width: clamp(0px, 100% - 236px, 190px); aspect-ratio: 160 / 185; }
+.event-art i { position: absolute; background: var(--sheet) no-repeat; }
+.event-art .is-moving { animation-timing-function: ease-in-out; animation-iteration-count: infinite; animation-play-state: paused; }
+.event-art.is-live .is-moving { animation-play-state: running; }
+
+/* Motions. --a is the amount, in degrees or pixels. */
+@keyframes art-sway { 0%, 100% { transform: rotate(calc(var(--a) * -1deg)); } 50% { transform: rotate(calc(var(--a) * 1deg)); } }
+@keyframes art-flap { 0%, 100% { transform: skewX(calc(var(--a) * -1deg)); } 50% { transform: skewX(calc(var(--a) * 1deg)) scaleY(.94); } }
+@keyframes art-wave { 0%, 50%, 100% { transform: rotate(0); } 12%, 37% { transform: rotate(calc(var(--a) * 1deg)); } 25% { transform: rotate(calc(var(--a) * -.5deg)); } }
+@keyframes art-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(calc(var(--a) * -1px)); } }
+@keyframes art-drift { 0%, 100% { transform: translate(calc(var(--a) * -3px), calc(var(--a) * 2px)); } 50% { transform: translate(calc(var(--a) * 3px), calc(var(--a) * -2.5px)); } }
+@keyframes art-blink { 0%, 100% { opacity: 1; } 45%, 60% { opacity: 0; } }
+@keyframes art-glow { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+@keyframes art-beam { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+@keyframes art-twinkle { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.4) rotate(20deg); opacity: .3; } }
+@keyframes art-flicker { 0%, 100% { transform: scale(1); } 30% { transform: scale(.9, 1.15) skewX(4deg); } 60% { transform: scale(1.06, .86) skewX(-5deg); } }
+@keyframes art-thrust { 0%, 100% { transform: scale(1); } 50% { transform: scale(.72, .85); } }
+@keyframes art-steam { 0% { transform: translateY(3px); opacity: 0; } 40% { opacity: 1; } 100% { transform: translateY(-6px); opacity: 0; } }
+@keyframes art-fall { 0% { transform: translateY(-14px); opacity: 0; } 20%, 75% { opacity: 1; } 100% { transform: translate(5px, 28px); opacity: 0; } }
+@keyframes art-lid { 0%, 55%, 85%, 100% { transform: rotate(0); } 65%, 75% { transform: rotate(calc(var(--a) * -1deg)); } }
+@keyframes art-grow { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(.45); } }
+@keyframes art-beat { 0%, 40%, 100% { transform: scale(1); } 15% { transform: scale(1.25); } }
+@keyframes art-pop { 0%, 70%, 100% { transform: scale(1); } 80%, 88% { transform: scale(0); } 95% { transform: scale(1.1); } }
+@keyframes art-zoom { 0%, 45%, 75%, 100% { transform: scale(1); } 55%, 62% { transform: scale(.82); } }
+@keyframes art-flash { 0%, 62%, 74%, 100% { opacity: 0; } 65% { opacity: 1; } }
+
+/* Phones: the button fills the bottom of the card, so the scene sits beside the number */
+@media (max-width: 600px) {
+  .event-art-top { display: none; }
+  .event-art-scene { top: 6px; bottom: auto; width: 80px; -webkit-mask-image: linear-gradient(#000 84%, transparent); mask-image: linear-gradient(#000 84%, transparent); }
+  .event .event-body { padding-top: 70px; }
+}
+/* No movement for visitors who ask for less of it */
+@media (prefers-reduced-motion: reduce) {
+  .event-art .is-moving { animation-name: none !important; }
+  .event-art i[style*="art-flash"] { display: none; }
+}

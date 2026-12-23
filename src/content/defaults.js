@@ -42,7 +42,7 @@ export const DEFAULT_CONTENT = {
     fonts: { heading: 'Montserrat', accent: 'Instrument Serif', body: 'Montserrat' },
   },
 
-  intro: { enabled: true, style: 'signature', oncePerSession: true, showSkip: true },
+  intro: { enabled: true, style: 'signature', tagline: 'Event Space', oncePerSession: true, showSkip: true },
 
   seo: {
     title: 'Found47 | Event space by the hour or by the day',
@@ -62,6 +62,7 @@ export const DEFAULT_CONTENT = {
   },
 
   sections: {
+    film: true, // scroll-driven film behind the page (off = the classic hero)
     marquee: true,
     about: false,
     services: true,
@@ -85,6 +86,19 @@ export const DEFAULT_CONTENT = {
       { value: '1,300', label: 'sq ft of event space' },
       { value: '1 to 8', label: 'hours per booking' },
       { value: 'AC + Wi-Fi', label: 'included' },
+    ],
+  },
+
+  // Words over the scroll film. The clips themselves are set in components/film/timeline.js
+  film: {
+    chapters: [
+      { eyebrow: 'Step inside', heading: 'A clean, *good-looking* interior.', text: '1,300 sq ft of air-conditioned event space across two connected halls.' },
+      { eyebrow: 'What you can host', heading: 'Bring your idea. *The room does the rest.*', text: 'Birthdays, workshops, shoots, meetups and corporate events.' },
+      { eyebrow: 'Book your way', heading: 'By the hour, half a day or *a full day.*', text: '' },
+    ],
+    windows: [
+      { eyebrow: 'Take a closer look', heading: 'Warm light, *lovely details.*' },
+      { eyebrow: 'Found47', heading: 'Create. Connect. *Curate.*' },
     ],
   },
 
@@ -212,6 +226,13 @@ export const DEFAULT_CONTENT = {
     eyebrow: 'Enquire',
     heading: 'Tell us about *your event.*',
     note: 'Send your details and we will get back to you to confirm the date.',
+  },
+
+  // Answers come from the rates, rules and contact details above; `answers` adds the venue's own
+  chat: {
+    enabled: true,
+    greeting: 'Hi! Ask me about prices, dates, what is included or the house rules.',
+    answers: [], // { id, words: 'pets, dog', answer: '…' }
   },
 
   footer: { heading: 'Come see it *in person.*' },

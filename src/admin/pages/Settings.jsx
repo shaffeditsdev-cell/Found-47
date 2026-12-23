@@ -1,14 +1,14 @@
 import { useState } from 'react'
 import { DEFAULT_CONTENT } from '../../content/defaults.js'
-import { digits } from '../../content/utils.js'
+import { digits, newId } from '../../content/utils.js'
 import { FONT_OPTIONS } from '../../site/applyBrand.js'
 import * as api from '../api.js'
 import { MediaField } from '../media.jsx'
 import { useRoute } from '../router.js'
 import { useAuth, useDraft } from '../store.jsx'
-import { Card, Field, Icon, Select, Text, Toggle, useToast } from '../ui.jsx'
+import { Card, Field, Icon, ListEditor, Select, Text, Toggle, useToast } from '../ui.jsx'
 
-const TABS = [['contact', 'Contact & social'], ['branding', 'Branding'], ['seo', 'Page title & SEO'], ['account', 'My account']]
+const TABS = [['contact', 'Contact & social'], ['chat', 'Chat box'], ['branding', 'Branding'], ['seo', 'Page title & SEO'], ['account', 'My account']]
 const COLOR_LABELS = { ink: 'Dark sections', navy: 'Main brand colour', sage: 'Sage accent', cream: 'Light background', rose: 'Rose accent' }
 
 export default function Settings() {
@@ -28,6 +28,7 @@ export default function Settings() {
         {tabs.map(([id, label]) => <a key={id} role="tab" href={`#/settings/${id}`} aria-selected={tab === id} className={tab === id ? 'is-on' : ''}>{label}</a>)}
       </div>
       {tab === 'contact' && <ContactSettings />}
+      {tab === 'chat' && <ChatSettings />}
       {tab === 'branding' && <Branding />}
       {tab === 'seo' && <Seo />}
       {tab === 'account' && <Account />}
@@ -64,6 +65,33 @@ function ContactSettings() {
           <Text label="YouTube link" type="url" value={c.youtube} onChange={set('youtube')} />
         </div>
       </Card>
+    </>
+  )
+}
+
+function ChatSettings() {
+  const { content, update } = useDraft()
+  const c = content.chat
+  return (
+    <>
+      <Card title="Chat box">
+        <p className="card-note">Answers visitors instantly using your rates, rules, inclusions and contact details. Anything it does not know is sent to your WhatsApp.</p>
+        <Toggle label="Show the chat box on the website" checked={c.enabled} onChange={(v) => update(['chat', 'enabled'], v)} />
+        {c.enabled && <Text label="First message" value={c.greeting} onChange={(v) => update(['chat', 'greeting'], v)} />}
+      </Card>
+      {c.enabled && (
+        <Card title="Your own answers">
+          <p className="card-note">Used first, whenever a visitor’s question contains one of the words.</p>
+          <ListEditor items={c.answers} onChange={(v) => update(['chat', 'answers'], v)}
+            newItem={() => ({ id: newId(), words: '', answer: '' })} addLabel="Add an answer" itemLabel={(a) => a.words}
+            render={(a, set) => (
+              <div className="grid2">
+                <Text label="Words to look for" hint="Separate with commas, e.g. pets, dog, cat" value={a.words} onChange={(v) => set({ words: v })} />
+                <Text label="Answer" multiline rows={2} value={a.answer} onChange={(v) => set({ answer: v })} />
+              </div>
+            )} />
+        </Card>
+      )}
     </>
   )
 }
@@ -106,9 +134,10 @@ function Branding() {
         <Toggle label="Play an opening animation" hint="Visitors who prefer reduced motion never see it." checked={intro.enabled} onChange={(v) => update(['intro', 'enabled'], v)} />
         {intro.enabled && (
           <>
-            <Select label="Style" value={intro.style} options={[['signature', 'Signature animation (about 8 seconds)'], ['logo', 'Quick logo reveal (about 2 seconds)']]} onChange={(v) => update(['intro', 'style'], v)} />
+            <Select label="Style" value={intro.style} options={[['signature', 'Light sweep (about 4 seconds)'], ['doors', 'Light sweep with opening doors (about 5 seconds)'], ['classic', 'Letter by letter (about 2 seconds)'], ['logo', 'Quick logo reveal (about 2 seconds)']]} onChange={(v) => update(['intro', 'style'], v)} />
+            {intro.style === 'signature' && <Text label="Words under the logo" value={intro.tagline} onChange={(v) => update(['intro', 'tagline'], v)} />}
             <Toggle label="Only once per visit" hint="Skip it when the visitor returns to the page in the same session." checked={intro.oncePerSession} onChange={(v) => update(['intro', 'oncePerSession'], v)} />
-            {intro.style === 'signature' && <Toggle label="Show a Skip button" checked={intro.showSkip} onChange={(v) => update(['intro', 'showSkip'], v)} />}
+            {intro.style !== 'logo' && <Toggle label="Show a Skip button" checked={intro.showSkip} onChange={(v) => update(['intro', 'showSkip'], v)} />}
           </>
         )}
       </Card>

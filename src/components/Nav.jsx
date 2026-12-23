@@ -4,6 +4,7 @@ import { instagramLink, whatsappLink } from '../content/utils.js'
 import { useContent } from '../site/SiteContext.jsx'
 import { EASE, EASE_IN_OUT } from '../lib/motion.js'
 import { lockScroll, scrollToHash } from '../lib/scroll.js'
+import { flightLength, sharpLogo, useLogoFlight } from './film/useLogoFlight.js'
 import Button from './ui/Button.jsx'
 import Icon from './ui/Icon.jsx'
 
@@ -19,27 +20,31 @@ const ALL_LINKS = [
   ['#contact', 'Contact', 'contact'],
 ]
 
-export default function Nav({ ready, show }) {
+export default function Nav({ ready, show, film = false }) {
   const { brand, contact } = useContent()
   const LINKS = ALL_LINKS.filter(([, , key]) => show[key])
   const BAR_LINKS = LINKS.filter(([href]) => href !== '#offers' && href !== '#about').slice(0, 5)
   const linkKey = LINKS.map(([h]) => h).join()
   const { scrollY, scrollYProgress } = useScroll()
   const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 30, restDelta: 0.001 })
-  const [scrolled, setScrolled] = useState(() => window.scrollY > 40)
+  const [scrolled, setScrolled] = useState(() => window.scrollY > (film ? flightLength() * 0.94 : 40))
   const [hidden, setHidden] = useState(false)
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(null)
   const [hover, setHover] = useState(null)
+  const logoRef = useRef(null)
   const toggleRef = useRef(null)
   const menuRef = useRef(null)
   const pendingHash = useRef(null)
 
-  // Glass bar once scrolled; tuck away on the way down, return on the way up
+  useLogoFlight(logoRef, { active: film, menuOpen: open })
+
+  // Glass bar once scrolled; tuck away on the way down, return on the way up.
+  // With the film on, the bar waits for the logo to land in it.
   useMotionValueEvent(scrollY, 'change', (y) => {
     const prev = scrollY.getPrevious() ?? 0
-    setScrolled(y > 40)
-    setHidden(y > prev && y > 520)
+    setScrolled(y > (film ? flightLength() * 0.94 : 40))
+    setHidden(y > prev && y > (film ? flightLength() + 320 : 520))
   })
 
   // Highlight the section in the middle of the screen
@@ -95,7 +100,7 @@ export default function Nav({ ready, show }) {
       >
         <div className="nav-inner">
           <a href="#top" className="nav-logo" aria-label={`${brand.name} home`}>
-            <img src={brand.logo} alt="" width={420} height={115} />
+            <img ref={logoRef} src={film ? sharpLogo(brand.logo) : brand.logo} alt="" width={420} height={115} />
           </a>
 
           <nav aria-label="Main" className="nav-main">

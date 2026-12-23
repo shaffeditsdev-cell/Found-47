@@ -1,0 +1,68 @@
+/* Opening animation. The scene (light, logo, words) plays in front of two dark doors
+   that already carry the same logo; at the end the scene goes and the doors slide apart.
+   --sweep (0 to 1) uncovers the logo. --left, --top, --width and --height are the logo's box. */
+.ci { position: fixed; inset: 0; z-index: 400; overflow: hidden; outline: none; color: #f6f1e7; }
+html.has-intro { background: #080808; } /* the strip beside the scrollbar */
+/* Not quite solid, so the browser draws the page behind ahead of time instead of as the doors open */
+.ci-door { position: absolute; top: 0; bottom: 0; width: 50%; overflow: hidden; opacity: .997; will-change: transform; }
+.ci-door.is-left { left: 0; }
+.ci-door.is-right { right: 0; }
+.ci-door > div { position: absolute; top: 0; bottom: 0; left: 0; width: 200%; background: radial-gradient(ellipse 75% 65% at 50% 46%, #141413, #080808 70%); will-change: transform; }
+.ci-door.is-right > div { left: -100%; }
+.ci-door img { position: absolute; left: var(--left); top: var(--top); opacity: .004; }
+.ci .ci-door img { width: var(--width); height: var(--height); }
+.ci-scene { position: absolute; inset: 0; overflow: hidden; }
+.ci.is-open .ci-scene { display: none; }
+.ci-glow {
+  position: absolute; left: 50%; top: 46%; width: 90vmax; height: 46vmax; margin: -23vmax 0 0 -45vmax; opacity: 0;
+  background: radial-gradient(closest-side, rgba(246, 241, 231, .085), rgba(201, 169, 158, .03) 55%, transparent);
+}
+.ci-beam {
+  position: absolute; left: 25%; top: -20%; width: 50%; height: 140%; opacity: 0; rotate: 12deg;
+  background: linear-gradient(90deg, transparent, rgba(246, 241, 231, .075) 48%, rgba(246, 241, 231, .1) 52%, transparent);
+}
+.ci-dust { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .004; }
+
+.ci-stage { --sweep: 0; position: absolute; left: var(--left); top: var(--top); width: var(--width); height: var(--height); perspective: 1100px; }
+.ci-tilt, .ci-logo, .ci-light { position: absolute; inset: 0; }
+.ci-tilt { transform-style: preserve-3d; }
+.ci img { display: block; width: 100%; height: 100%; }
+.ci-logo, .ci-reflection {
+  -webkit-mask: linear-gradient(100deg, #000 40%, transparent 60%) no-repeat calc(100% - var(--sweep) * 100%) 0 / 300% 100%;
+  mask: linear-gradient(100deg, #000 40%, transparent 60%) no-repeat calc(100% - var(--sweep) * 100%) 0 / 300% 100%;
+}
+/* A highlight that rides the edge of the reveal, only on the logo's own surface */
+.ci-light {
+  background: linear-gradient(100deg, transparent 42%, #fff 50%, transparent 56%) no-repeat calc(100% - var(--sweep) * 100%) 0 / 300% 100%;
+  -webkit-mask: var(--logo) center / 100% 100% no-repeat; mask: var(--logo) center / 100% 100% no-repeat;
+}
+.ci-reflection { position: absolute; left: 0; right: 0; top: 104%; height: 100%; opacity: 0; }
+.ci-reflection img {
+  transform: scaleY(-1);
+  -webkit-mask: linear-gradient(to top, #000, transparent 48%); mask: linear-gradient(to top, #000, transparent 48%);
+}
+
+.ci-caption { position: absolute; left: 50%; top: calc(100% + clamp(40px, 7vh, 72px)); width: max-content; max-width: 88vw; transform: translateX(-50%); text-align: center; }
+.ci-rule { display: block; width: 56px; height: 1px; margin: 0 auto 20px; background: rgba(246, 241, 231, .5); }
+.ci-name { font: 400 13px/1.4 var(--heading); letter-spacing: .46em; margin-right: -.46em; text-transform: uppercase; }
+.ci-tagline { margin-top: 10px; font: italic 400 clamp(19px, 2vw, 25px)/1.3 var(--serif); color: rgba(246, 241, 231, .78); }
+
+.ci-edge {
+  position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; opacity: .004; transform-origin: 50% 46%;
+  background: linear-gradient(transparent, #f6f1e7 25%, #f6f1e7 75%, transparent);
+}
+
+.ci-skip {
+  position: absolute; right: max(20px, env(safe-area-inset-right)); bottom: max(20px, env(safe-area-inset-bottom));
+  min-height: 44px; padding: 0 20px; border: 1px solid rgba(246, 241, 231, .28); border-radius: 999px;
+  background: rgba(8, 8, 8, .4); color: rgba(246, 241, 231, .8); font: 500 12px/1 var(--heading); letter-spacing: .06em; cursor: pointer;
+  transition: color .3s, border-color .3s; animation: ci-in .6s .4s both;
+}
+.ci-skip:hover { color: #fff; border-color: rgba(246, 241, 231, .7); }
+.ci-skip:focus-visible { outline: 2px solid #f6f1e7; outline-offset: 3px; }
+@keyframes ci-in { from { opacity: 0; } }
+@media (max-height: 480px) {
+  .ci-caption { top: calc(100% + 24px); }
+  .ci-rule { margin-bottom: 12px; }
+  .ci-tagline { margin-top: 4px; }
+}

@@ -11,7 +11,7 @@ import { Title } from './ui/Reveal.jsx'
 const TILT = { stiffness: 90, damping: 20, mass: 0.6 }
 
 // "1,300" counts up to 1,300; "1 to 8" keeps "1 to " and counts the 8; text stays text
-function StatValue({ value, play }) {
+export function StatValue({ value, play, margin }) {
   const m = String(value).match(/^(.*?)(\d[\d,]*)(\D*)$/)
   if (!m) return value
   const n = Number(m[2].replace(/,/g, ''))
@@ -19,7 +19,7 @@ function StatValue({ value, play }) {
   return (
     <>
       {m[1]}
-      <Counter value={n} from={from} play={play} duration={n > 100 ? 2 : 1.4} />
+      <Counter value={n} from={from} play={play} duration={n > 100 ? 2 : 1.4} margin={margin} />
       {m[3]}
     </>
   )

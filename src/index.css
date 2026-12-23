@@ -826,23 +826,23 @@ h3 { font-size: 20px; font-weight: 600; line-height: 1.3; letter-spacing: -.01em
 .is-weekend .row { border-color: rgba(246, 241, 231, .35); }
 .tariff:not(.is-weekend) { color: var(--sage); }
 .tariff:not(.is-weekend) .row { border-color: rgba(150, 168, 162, .45); }
-.calc { background: var(--rose); color: var(--cream); box-shadow: 0 50px 90px -55px rgba(60, 73, 69, .55); }
-.calc-glow { background: radial-gradient(circle, rgba(246, 241, 231, .4), transparent 62%); }
-.calc-head .eyebrow { color: var(--cream); }
-.calc .tier-tag { background: rgba(246, 241, 231, .22); color: var(--cream); }
+.calc { background: var(--cream); color: var(--sage); box-shadow: 0 50px 90px -55px rgba(60, 73, 69, .55); }
+.calc-glow { background: radial-gradient(circle, rgba(150, 168, 162, .18), transparent 62%); }
+.calc-head .eyebrow { color: var(--sage); }
+.calc .tier-tag { background: rgba(150, 168, 162, .16); color: var(--sage); }
 .calc input:not([type="radio"]), .calc .select select {
-  border-color: rgba(60, 73, 69, .2); background: rgba(246, 241, 231, .45); color: var(--ink); color-scheme: light;
+  border-color: rgba(150, 168, 162, .5); background: var(--white); color: var(--sage); color-scheme: light;
 }
 .calc input:not([type="radio"]):hover, .calc .select select:hover,
-.calc input:not([type="radio"]):focus, .calc .select select:focus { border-color: var(--navy); background: rgba(246, 241, 231, .7); }
+.calc input:not([type="radio"]):focus, .calc .select select:focus { border-color: var(--sage); background: var(--white); }
 .calc .select option { background: var(--cream); color: var(--ink); }
-.calc .chips { border-color: rgba(246, 241, 231, .3); background: rgba(60, 73, 69, .1); }
-.calc .chip:hover { background: rgba(246, 241, 231, .15); }
+.calc .chips { border-color: rgba(150, 168, 162, .5); background: var(--white); }
+.calc .chip:hover { background: rgba(150, 168, 162, .12); }
 .calc .chip.is-on { color: var(--cream); }
 .calc .chip-bg { background: var(--sage); }
 .calc .chip:has(input:focus-visible) { outline-color: var(--sage); }
-.calc-total { background: rgba(60, 73, 69, .1); border-color: rgba(246, 241, 231, .3); }
-.calc .badge { background: rgba(246, 241, 231, .22); color: var(--cream); }
+.calc-total { background: rgba(150, 168, 162, .12); border-color: rgba(150, 168, 162, .35); }
+.calc .badge { background: rgba(150, 168, 162, .18); color: var(--sage); }
 .calc .field-hint.is-warn { color: #7a2318; }
 .calc .form-status.is-error { color: #7a2318; }
 .calc .calc-submit { --bg: var(--sage); --fg: var(--cream); --bd: var(--sage); --hbg: #7f938c; --hfg: var(--cream); --ibg: var(--cream); --ifg: var(--sage); }

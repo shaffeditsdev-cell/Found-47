@@ -68,6 +68,15 @@ function HeroPanel() {
           <Text label="Description" wide multiline rows={3} value={h.description} onChange={(v) => update(['hero', 'description'], v)} />
         </div>
       </Card>
+      <Card title="Words over the scroll film">
+        {[['chapters', 'Chapter'], ['windows', 'Break between sections']].map(([group, name]) => content.film[group].map((c, i) => (
+          <div className="grid2" key={group + i}>
+            <Text label={`${name} ${i + 1}: small label`} value={c.eyebrow} onChange={(v) => update(['film', group, i, 'eyebrow'], v)} />
+            <Text label={`${name} ${i + 1}: heading`} hint={HEADING_HINT} value={c.heading} onChange={(v) => update(['film', group, i, 'heading'], v)} />
+            {'text' in c && <Text label={`${name} ${i + 1}: text`} wide value={c.text} onChange={(v) => update(['film', group, i, 'text'], v)} />}
+          </div>
+        )))}
+      </Card>
       <Card title="Main picture or video">
         <div className="grid2">
           <Select label="Type" value={h.media.type} options={[['image', 'Photo'], ['video', 'Video']]} onChange={(v) => update(['hero', 'media'], { ...h.media, type: v, url: '' })} />
@@ -107,6 +116,7 @@ function HeroPanel() {
 }
 
 const SECTION_LABELS = [
+  ['film', 'Scroll film', 'The 3D walkthrough behind the page. Off shows the classic hero with the arch photo.'],
   ['marquee', 'Scrolling event names band', 'Uses the event types.'],
   ['about', 'About', 'Needs a heading or text in the About tab.'],
   ['services', 'Event types', ''],

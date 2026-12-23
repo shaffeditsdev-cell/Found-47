@@ -20,6 +20,15 @@ React + Vite, with Supabase for the database, sign-in and media storage. Needs N
 - Enquiries come from the website's enquiry form and price calculator. The price calculator still
   opens WhatsApp as before, and also records the request.
 
+## Scroll film
+
+A coloured pencil-sketch 3D walkthrough of the venue plays behind the page as visitors scroll (`src/components/film/`).
+
+- Frames are images in `public/film/`: `d/` for wide screens, `m/` for phones. Deploy that folder with the site.
+- `timeline.js` sets the clips, their order and when the words appear.
+- The words, and a switch to turn the film off, are in the dashboard under **Website content**.
+- With the film off, with reduced motion, or if the frames can't load, the classic hero shows.
+
 ## First-time setup
 
 1. Create a Supabase project. Copy `.env.example` to `.env` and fill in the URL and publishable key
